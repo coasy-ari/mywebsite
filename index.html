@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Pribadi | coasy.ari</title>
+  <style>
+    :root {
+      --navy: #0b1c2d;
+      --navy-light: #132c46;
+      --teal: #0fa3b1;
+      --gold: #d4af37;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* MODAL GERBANG MASUK & LOGIN */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(11, 28, 45, 0.96), rgba(19, 44, 70, 0.96));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .gate-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border-top: 5px solid var(--gold);
+    }
+
+    .gate-box h2 {
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .gate-box p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--navy-light); }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #fff;
+    }
+    .btn-teal:hover { opacity: 0.9; }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--navy);
+      color: var(--navy);
+    }
+    .btn-outline:hover { background: var(--bg); }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #fff;
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+
+    .login-form {
+      display: none;
+      text-align: left;
+      margin-top: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--navy);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    /* NAVIGASI */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .brand span { color: var(--gold); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+
+    .badge-role {
+      background: rgba(255,255,255,0.15);
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .btn-switch {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* CONTAINER UTAMA */
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* HERO PROFIL */
+    .profile-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(11, 28, 45, 0.06);
+      margin-bottom: 24px;
+      border-left: 6px solid var(--navy);
+    }
+
+    .profile-pic {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--gold);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .profile-info h1 {
+      font-size: 1.9rem;
+      color: var(--navy);
+    }
+
+    .profile-info .tagline {
+      color: var(--teal);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    /* COUNTDOWN ULANG TAHUN */
+    .countdown-card {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      border: 1px solid var(--gold);
+    }
+
+    .countdown-card h3 {
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-size: 1.5rem;
+    }
+
+    #bdaySubtitle {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 480px;
+      margin: 18px auto 0;
+    }
+
+    .time-box {
+      background: rgba(255,255,255,0.1);
+      padding: 12px 8px;
+      border-radius: 10px;
+    }
+
+    .time-box .num {
+      font-size: 1.7rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .time-box .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+    }
+
+    /* GRID CV & KEAHLIAN */
+    .section-title {
+      font-size: 1.35rem;
+      color: var(--navy);
+      margin-bottom: 14px;
+      padding-left: 10px;
+      border-left: 4px solid var(--teal);
+    }
+
+    .cv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+
+    .card h4 {
+      color: var(--navy);
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .cv-list {
+      list-style: none;
+    }
+
+    .cv-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.95rem;
+    }
+
+    .cv-list li:last-child { border-bottom: none; }
+
+    .skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-tag {
+      background: #e0f2fe;
+      color: var(--navy);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* PANEL ADMIN UPLOAD POSTINGAN */
+    #adminPanel {
+      display: none;
+      margin-bottom: 24px;
+      border: 2px dashed var(--teal);
+      background: #f0fdfa;
+    }
+
+    /* FEED POSTINGAN */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .post-card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+
+    .post-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .post-title {
+      font-size: 1.1rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .post-text {
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    .post-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 600px) {
+      .profile-card { justify-content: center; text-align: center; }
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    /* MODAL TAMPILAN POSTINGAN PENUH */
+    .post-card {
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .post-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(11, 28, 45, 0.12);
+    }
+
+    .post-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 28, 45, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .post-modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      border-radius: 16px;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      animation: fadeInModal 0.2s ease;
+    }
+
+    @keyframes fadeInModal {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .post-modal-close {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(11, 28, 45, 0.9);
+      color: #fff;
+      border: 2px solid var(--gold);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .post-modal-close:hover { background: #ef4444; }
+
+    .post-modal-media img,
+    .post-modal-media video {
+      width: 100%;
+      max-height: 450px;
+      object-fit: contain;
+      background: #0b1c2d;
+      display: block;
+    }
+
+    .post-modal-content {
+      padding: 24px 28px 32px;
+    }
+
+    .post-modal-content h2 {
+      color: var(--navy);
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+    }
+
+    .post-modal-content .modal-date {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .post-modal-content p {
+      font-size: 1.02rem;
+      line-height: 1.75;
+      white-space: pre-wrap; /* Menjaga enter/paragraf tulisan tetap rapi */
+      color: var(--text);
+    }
+
+    .video-badge {
+      display: inline-block;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GERBANG MASUK: PENGUNJUNG ATAU ADMIN -->
+  <div class="overlay" id="gateOverlay">
+    <div class="gate-box">
+      <h2>Selamat Datang!</h2>
+      <p>Silakan pilih akses untuk masuk ke website profil pribadi <strong>coasy.ari</strong>.</p>
+
+      <div id="roleSelection">
+        <button class="btn btn-teal" onclick="enterAsVisitor()">Masuk sebagai Pengunjung (Publik)</button>
+        <button class="btn btn-primary" onclick="showAdminLogin()">Masuk sebagai Admin</button>
+      </div>
+
+      <form class="login-form" id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div class="error-msg" id="loginError">Username atau password salah!</div>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Masukkan username" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Masukkan password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login Admin</button>
+        <button type="button" class="btn btn-outline" onclick="backToRoleSelection()">Kembali</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header>
+    <div class="brand">coasy<span>.ari</span></div>
+    <div class="nav-right">
+      <span class="badge-role" id="roleBadge">Pengunjung</span>
+      <button class="btn-switch" onclick="openGate()">Ganti Akses / Keluar</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- PROFIL UTAMA -->
+    <section class="profile-card">
+      <!-- Ganti src di bawah dengan nama file foto profilmu sendiri, misal: src="foto-profil.jpg" -->
+      <img src="NiqoddimuAsy'ari_SoundSystem.jpg" alt="Foto Profil" class="profile-pic" />
+      <div class="profile-info">
+        <h1>Niqoddimu Asy'ari</h1>
+        <p class="tagline">Mahasiswa Ilmu Komunikasi &bull; Kreator Digital &bull; Penulis</p>
+        <p>
+          Selamat datang di ruang pribadi saya. Website ini berisi profil singkat, perjalanan akademik & organisasi, serta kumpulan postingan karya, cerita, dan dokumentasi kegiatan saya.
+        </p>
+      </div>
+    </section>
+
+    <!-- COUNTDOWN ULANG TAHUN -->
+    <section class="countdown-card">
+      <h3 id="bdayTitle">Hitungan Mundur Ulang Tahun (14 Februari)</h3>
+      <p id="bdaySubtitle">Menghitung waktu menuju hari spesial berikutnya...</p>
+      <div class="countdown-grid" id="countdownGrid">
+        <div class="time-box"><span class="num" id="days">00</span><span class="label">Hari</span></div>
+        <div class="time-box"><span class="num" id="hours">00</span><span class="label">Jam</span></div>
+        <div class="time-box"><span class="num" id="minutes">00</span><span class="label">Menit</span></div>
+        <div class="time-box"><span class="num" id="seconds">00</span><span class="label">Detik</span></div>
+      </div>
+    </section>
+
+    <!-- BIO & CV -->
+    <h2 class="section-title">Bio Profil & CV</h2>
+    <div class="cv-grid">
+      <div class="card">
+        <h4>Informasi Pribadi</h4>
+        <ul class="cv-list">
+          <li><strong>Nama:</strong> Niqoddimu Asy'ari</li>
+          <li><strong>Tempat, Tanggal Lahir:</strong> Jember, 14 Februari 2007</li>
+          <li><strong>Email:</strong> niqoasyari@gmail.com</li>
+          <li><strong>Telephone:</strong> +62 856-4994-6952</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Pendidikan</h4>
+        <ul class="cv-list">
+          <li><strong>TK (2011-2013)</strong><br><small style="color:var(--muted)">TK Muslimat NU 63-Wuluhan (Lulus)</small></li>
+          <li><strong>Madrasah Ibtida'iyyah (2013-2019)</strong><br><small style="color:var(--muted)">MI Al-Ichsan-Balung (Lulus)</small></li>
+          <li><strong>SMP/SMA-KMI (2019-2025)</strong><br><small style="color:var(--muted)">Pondok Modern Darussalam Gontor (Lulus)</small></li>
+          <li><strong>S1 Ilmu Komunikasi (2025-)</strong><br><small style="color:var(--muted)">Universitas Darussalam Gontor (Aktif)</small></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Organisasi</h4>
+        <ul class="cv-list">
+          <li><strong>Public Relations (2022-2025)</strong><br><small style="color:var(--muted)">Boarding School Agenda Committee</small></li>
+          <li><strong>Central Health Department (2023-2024)</strong><br><small style="color:var(--muted)">Student Organization of PMDG</small></li>
+          <li><strong>Central Information Department (2024-2025)</strong><br><small style="color:var(--muted)">Student Organization of PMDG</small></li>
+          <li><strong>Sound Event Organizer (2025-2028)</strong><br><small style="color:var(--muted)">Mixing Engineer, Music Engineer</small></li>
+          <li><strong>HIMAKOM UNIDA Gontor (2026-2027)</strong><br><small style="color:var(--muted)">Student Affairs Division</small></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>Keahlian & Minat</h4>
+        <div class="skills-wrap">
+          <span class="skill-tag">Desain Grafis & Canva</span>
+          <span class="skill-tag">Fotografi & Dokumenter</span>
+          <span class="skill-tag">Penulisan Fiksi</span>
+          <span class="skill-tag">Komunikasi Pemasaran</span>
+          <span class="skill-tag">HTML Dasar</span>
+          <span class="skill-tag">Sinematografi</span>
+          <span class="skill-tag">Event Organizer</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL UPLOAD KHUSUS ADMIN -->
+    <section class="card" id="adminPanel">
+      <h4>Panel Admin: Tambah Postingan Baru</h4>
+      <form onsubmit="addPost(event)">
+        <div class="form-group">
+          <label for="postTitle">Judul Postingan</label>
+          <input type="text" id="postTitle" placeholder="Contoh: Dokumentasi Kegiatan Kampus" required />
+        </div>
+        <div class="form-group">
+          <label for="postContent">Isi / Caption</label>
+          <textarea id="postContent" rows="3" placeholder="Tulis cerita atau deskripsi postingan di sini..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="postImage">Upload Foto atau Video (Opsional - file kecil)</label>
+          <input type="file" id="postImage" accept="image/*,video/*" />
+        </div>
+        <div class="form-group">
+          <label for="postVideoUrl">Atau Tempel Link Video .mp4 (Opsional - disarankan untuk video besar)</label>
+          <input type="url" id="postVideoUrl" placeholder="https://contoh.com/video.mp4" />
+        </div>
+        <button type="submit" class="btn btn-teal" style="width:auto;">Upload Postingan</button>
+      </form>
+    </section>
+
+    <!-- FEED POSTINGAN -->
+    <h2 class="section-title">Postingan Terbaru</h2>
+    <div class="posts-grid" id="postsContainer"></div>
+  </div>
+
+  <!-- MODAL TAMPILAN POSTINGAN PENUH -->
+  <div class="post-modal-overlay" id="postModal" onclick="closePostModal(event)">
+    <div class="post-modal-box" onclick="event.stopPropagation()">
+      <button class="post-modal-close" onclick="closePostModal()" title="Tutup">&times;</button>
+      <div class="post-modal-media" id="modalMedia"></div>
+      <div class="post-modal-content">
+        <span class="modal-date" id="modalDate"></span>
+        <h2 id="modalTitle"></h2>
+        <p id="modalText"></p>
+      </div>
+    </div>
+  </div>
+  <footer>
+    &copy; <span id="yearNow"></span> coasy.ari &mdash; Dibuat sebagai Website Profil & Portofolio Pribadi.
+  </footer>
+
+  <script>
+    // Kredensial Admin
+    const ADMIN_USER = "coasy.ari";
+    const ADMIN_PASS = "niqo1427";
+    let isAdmin = false;
+
+    // Default Postingan jika belum ada data
+    const defaultPosts = [
+      {
+        id: 1,
+        title: "Selamat Datang di Website Pribadi Saya",
+        content: "Ini adalah postingan pertama saya. Nantinya semua karya desain, tulisan, dan dokumentasi kegiatan akan saya bagikan di sini.",
+        date: "26 Desember 2026",
+        image: "",
+        video: ""
+      }
+    ];
+
+    function getPosts() {
+      const saved = localStorage.getItem("coasy_posts");
+      return saved ? JSON.parse(saved) : defaultPosts;
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem("coasy_posts", JSON.stringify(posts));
+    }
+
+    // Fungsi Gerbang Masuk
+    function openGate() {
+      document.getElementById("gateOverlay").style.display = "flex";
+      backToRoleSelection();
+    }
+
+    function showAdminLogin() {
+      document.getElementById("roleSelection").style.display = "none";
+      document.getElementById("adminLoginForm").style.display = "block";
+      document.getElementById("loginError").style.display = "none";
+    }
+
+    function backToRoleSelection() {
+      document.getElementById("roleSelection").style.display = "block";
+      document.getElementById("adminLoginForm").style.display = "none";
+    }
+
+    function enterAsVisitor() {
+      isAdmin = false;
+      document.getElementById("roleBadge").textContent = "Pengunjung";
+      document.getElementById("adminPanel").style.display = "none";
+      document.getElementById("gateOverlay").style.display = "none";
+      renderPosts();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value;
+
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        isAdmin = true;
+        document.getElementById("roleBadge").textContent = "Admin: coasy.ari";
+        document.getElementById("adminPanel").style.display = "block";
+        document.getElementById("gateOverlay").style.display = "none";
+        document.getElementById("adminLoginForm").reset();
+        renderPosts();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    // Ubah link YouTube atau Google Drive menjadi link embed otomatis
+    function getEmbedUrl(url) {
+      if (!url) return "";
+
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+      }
+
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch) {
+        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      }
+
+      return "";
+    }
+
+    // Render Postingan
+    function renderPosts() {
+      const container = document.getElementById("postsContainer");
+      const posts = getPosts();
+      container.innerHTML = "";
+
+      if (posts.length === 0) {
+        container.innerHTML = "<p style='color:var(--muted)'>Belum ada postingan.</p>";
+        return;
+      }
+
+      posts.forEach(post => {
+        const card = document.createElement("div");
+        card.className = "post-card";
+        card.onclick = () => openPostModal(post);
+
+        let mediaPreview = "";
+        let badge = "";
+
+        if (post.video) {
+          badge = `<span class="video-badge">▶ Video</span>`;
+          const ytMatch = post.video.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+          if (ytMatch) {
+            const thumbUrl = `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
+            mediaPreview = `<img src="${thumbUrl}" alt="${post.title}" class="post-img" />`;
+          } else if (post.video.includes("drive.google.com")) {
+            mediaPreview = `<div class="post-img" style="display:flex;align-items:center;justify-content:center;background:#0b1c2d;color:#d4af37;font-size:2.5rem;">▶</div>`;
+          } else {
+            mediaPreview = `<video src="${post.video}" class="post-img" muted preload="metadata"></video>`;
+          }
+        } else if (post.image) {
+          mediaPreview = `<img src="${post.image}" alt="${post.title}" class="post-img" />`;
+        }
+
+        const previewText = post.content.length > 100
+          ? post.content.substring(0, 100) + "..."
+          : post.content;
+
+        const deleteBtn = isAdmin
+          ? `<div class="post-footer"><button class="btn btn-danger" onclick="event.stopPropagation(); deletePost(${post.id})">Hapus</button></div>`
+          : "";
+
+        card.innerHTML = `
+          ${mediaPreview}
+          <div class="post-body">
+            ${badge}
+            <span class="post-date">${post.date}</span>
+            <h4 class="post-title">${post.title}</h4>
+            <p class="post-text">${previewText}</p>
+            ${deleteBtn}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Buka Postingan Penuh
+    function openPostModal(post) {
+      const modal = document.getElementById("postModal");
+      const mediaBox = document.getElementById("modalMedia");
+      mediaBox.innerHTML = "";
+
+      if (post.video) {
+        const embedUrl = getEmbedUrl(post.video);
+        if (embedUrl) {
+          mediaBox.innerHTML = `
+            <iframe
+              src="${embedUrl}"
+              style="width:100%; height:420px; border:none; display:block;"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowfullscreen>
+            </iframe>`;
+        } else {
+          mediaBox.innerHTML = `<video src="${post.video}" controls autoplay playsinline></video>`;
+        }
+      } else if (post.image) {
+        mediaBox.innerHTML = `<img src="${post.image}" alt="${post.title}" />`;
+      }
+
+      document.getElementById("modalDate").textContent = post.date;
+      document.getElementById("modalTitle").textContent = post.title;
+      document.getElementById("modalText").textContent = post.content;
+
+      modal.style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+
+    // Tutup Modal & Hentikan Video
+    function closePostModal() {
+      const modal = document.getElementById("postModal");
+      const mediaBox = document.getElementById("modalMedia");
+      if (mediaBox) mediaBox.innerHTML = "";
+      if (modal) modal.style.display = "none";
+      document.body.style.overflow = "auto";
+    }
+
+    // Tambah Postingan Baru (Admin)
+    function addPost(e) {
+      e.preventDefault();
+      const title = document.getElementById("postTitle").value.trim();
+      const content = document.getElementById("postContent").value.trim();
+      const fileInput = document.getElementById("postImage");
+      const videoUrlInput = document.getElementById("postVideoUrl");
+      const videoUrl = videoUrlInput ? videoUrlInput.value.trim() : "";
+      const dateStr = new Date().toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+
+      const createAndSave = (imgData, vidData) => {
+        const posts = getPosts();
+        posts.unshift({
+          id: Date.now(),
+          title,
+          content,
+          date: dateStr,
+          image: imgData || "",
+          video: vidData || ""
+        });
+        try {
+          savePosts(posts);
+          e.target.reset();
+          renderPosts();
+        } catch (err) {
+          alert("Ukuran file terlalu besar untuk disimpan di browser! Gunakan link YouTube atau Google Drive.");
+        }
+      };
+
+      if (videoUrl) {
+        createAndSave("", videoUrl);
+        return;
+      }
+
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          if (file.type.startsWith("video/")) {
+            createAndSave("", event.target.result);
+          } else {
+            createAndSave(event.target.result, "");
+          }
+        };
+        reader.readAsDataURL(file);
+      } else {
+        createAndSave("", "");
+      }
+    }
+
+    // Hapus Postingan (Admin)
+    function deletePost(id) {
+      if (confirm("Yakin ingin menghapus postingan ini?")) {
+        const posts = getPosts().filter(p => p.id !== id);
+        savePosts(posts);
+        renderPosts();
+      }
+    }
+
+    // Countdown Ulang Tahun Otomatis (Lahir: 14 Februari 2007)
+    function updateBirthdayCountdown() {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      document.getElementById("yearNow").textContent = currentYear;
+
+      if (now.getMonth() === 1 && now.getDate() === 14) {
+        const ageToday = currentYear - 2007;
+        document.getElementById("bdayTitle").textContent = `Selamat Ulang Tahun ke-${ageToday}!`;
+        document.getElementById("bdaySubtitle").textContent = `Hari ini tepat 14 Februari ${currentYear}. Semoga sehat dan sukses selalu!`;
+        document.getElementById("countdownGrid").style.display = "none";
+        return;
+      }
+
+      document.getElementById("countdownGrid").style.display = "grid";
+
+      // Hitung Umur Sekarang (Tahun + Lewat Berapa Hari)
+      let lastBday = new Date(currentYear, 1, 14, 0, 0, 0);
+      if (now < lastBday) {
+        lastBday = new Date(currentYear - 1, 1, 14, 0, 0, 0);
+      }
+      const currentAge = lastBday.getFullYear() - 2007;
+      const daysPassed = Math.floor((now - lastBday) / (1000 * 60 * 60 * 24));
+
+      // Hitung Mundur Ulang Tahun Berikutnya
+      let nextBday = new Date(currentYear, 1, 14, 0, 0, 0);
+      if (now >= nextBday) {
+        nextBday = new Date(currentYear + 1, 1, 14, 0, 0, 0);
+      }
+      const nextAge = nextBday.getFullYear() - 2007;
+
+      document.getElementById("bdayTitle").textContent = `Menuju Ulang Tahun ke-${nextAge} (14 Februari ${nextBday.getFullYear()})`;
+      document.getElementById("bdaySubtitle").textContent = `Umur sekarang: ${currentAge} tahun lewat ${daysPassed} hari`;
+
+      const diff = nextBday - now;
+      const daysLeft = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("days").textContent = String(daysLeft).padStart(2, "0");
+      document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+    }
+
+    // Jalankan saat halaman dibuka
+    updateBirthdayCountdown();
+    setInterval(updateBirthdayCountdown, 1000);
+    renderPosts();
+  </script>
+</body>
+</html>
