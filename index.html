@@ -951,7 +951,7 @@
       const nextAge = nextBday.getFullYear() - 2007;
 
       document.getElementById("bdayTitle").textContent = `Menuju Ulang Tahun ke-${nextAge} (14 Februari ${nextBday.getFullYear()})`;
-      document.getElementById("bdaySubtitle").textContent = `Umur sekarang: ${currentAge} tahun lewat ${daysPassed} hari`;
+      document.getElementById("bdaySubtitle").textContent = `${currentAge} tahun lewat ${daysPassed} hari`;
 
       const diff = nextBday - now;
       const daysLeft = Math.floor(diff / (1000 * 60 * 60 * 24));
