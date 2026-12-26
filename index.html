@@ -869,7 +869,11 @@
       document.body.style.overflow = "auto";
     }
 
-    // Tambah Postingan Baru ke Firebase (Admin)
+    // Konfigurasi Cloudinary (Ganti dengan Cloud Name & Preset milikmu)
+    const CLOUDINARY_CLOUD_NAME = "l0udlvo2";
+    const CLOUDINARY_UPLOAD_PRESET = "coasy.ary_upload";
+
+    // Tambah Postingan Baru (Upload File Langsung ke Cloudinary Maks 25 MB + Simpan ke Firestore)
     function addPost(e) {
       e.preventDefault();
       const title = document.getElementById("postTitle").value.trim();
@@ -881,6 +885,9 @@
         day: "numeric", month: "long", year: "numeric"
       });
 
+      const submitBtn = e.target.querySelector("button[type='submit']");
+      const originalBtnText = submitBtn.textContent;
+
       const saveToCloud = (imgData, vidData) => {
         postsCollection.add({
           title,
@@ -891,33 +898,70 @@
           timestamp: Date.now()
         }).then(() => {
           e.target.reset();
-          alert("Postingan berhasil di-upload ke online dan sekarang bisa dilihat semua orang!");
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+          alert("Postingan berhasil di-upload dan sekarang bisa dilihat semua orang!");
         }).catch(err => {
-          alert("Gagal mengupload postingan: " + err.message);
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+          alert("Gagal menyimpan postingan: " + err.message);
         });
       };
 
+      // 1. Jika Admin mengisi Link YouTube / Google Drive
       if (videoUrl) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Menyimpan...";
         saveToCloud("", videoUrl);
         return;
       }
 
+      // 2. Jika Admin memilih File Foto atau Video langsung dari HP/PC (Maks 25 MB)
       if (fileInput && fileInput.files && fileInput.files[0]) {
         const file = fileInput.files[0];
-        if (file.size > 700 * 1024) {
-          alert("Ukuran file terlalu besar untuk disimpan langsung (maks 700 KB). Untuk video panjang atau foto HD, tempel link YouTube/Google Drive.");
+        const maxSize = 25 * 1024 * 1024; // 25 MB
+
+        if (file.size > maxSize) {
+          alert("Ukuran file melebihi batas maksimal 25 MB!");
           return;
         }
-        const reader = new FileReader();
-        reader.onload = function(event) {
-          if (file.type.startsWith("video/")) {
-            saveToCloud("", event.target.result);
-          } else {
-            saveToCloud(event.target.result, "");
-          }
-        };
-        reader.readAsDataURL(file);
+
+        const isVideo = file.type.startsWith("video/");
+        const resourceType = isVideo ? "video" : "image";
+        const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Mengupload ke server...";
+
+        fetch(uploadUrl, {
+          method: "POST",
+          body: formData
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.secure_url) {
+              if (isVideo) {
+                saveToCloud("", data.secure_url);
+              } else {
+                saveToCloud(data.secure_url, "");
+              }
+            } else {
+              throw new Error(data.error ? data.error.message : "Upload gagal");
+            }
+          })
+          .catch(err => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+            alert("Gagal mengupload file: " + err.message);
+          });
       } else {
+        // 3. Jika hanya postingan teks tanpa foto/video
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Menyimpan...";
         saveToCloud("", "");
       }
     }
@@ -963,7 +1007,7 @@
       const nextAge = nextBday.getFullYear() - 2007;
 
       document.getElementById("bdayTitle").textContent = `Menuju Ulang Tahun ke-${nextAge} (14 Februari ${nextBday.getFullYear()})`;
-      document.getElementById("bdaySubtitle").textContent = `Umur sekarang: ${currentAge} tahun lewat ${daysPassed} hari`;
+      document.getElementById("bdaySubtitle").textContent = `${currentAge} tahun lewat ${daysPassed} hari`;
 
       const diff = nextBday - now;
       const daysLeft = Math.floor(diff / (1000 * 60 * 60 * 24));
