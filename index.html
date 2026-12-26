@@ -675,32 +675,31 @@
     &copy; <span id="yearNow"></span> coasy.ari &mdash; Dibuat sebagai Website Profil & Portofolio Pribadi.
   </footer>
 
+  <!-- Firebase SDK (Cloud Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
+    // Konfigurasi Firebase dari proyek coasy-web kamu
+    const firebaseConfig = {
+      apiKey: "AIzaSyDKN-vXHN1SDPFE5cB3pF-sw3-UV3jid1k",
+      authDomain: "coasy-web.firebaseapp.com",
+      projectId: "coasy-web",
+      storageBucket: "coasy-web.firebasestorage.app",
+      messagingSenderId: "1076523892113",
+      appId: "1:1076523892113:web:4bce90e825ceb3e8e9ae30"
+    };
+
+    // Inisialisasi Firebase & Firestore
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const postsCollection = db.collection("posts");
+
     // Kredensial Admin
     const ADMIN_USER = "coasy.ari";
     const ADMIN_PASS = "niqo1427";
     let isAdmin = false;
-
-    // Default Postingan jika belum ada data
-    const defaultPosts = [
-      {
-        id: 1,
-        title: "Selamat Datang di Website Pribadi Saya",
-        content: "Ini adalah postingan pertama saya. Nantinya semua karya desain, tulisan, dan dokumentasi kegiatan akan saya bagikan di sini.",
-        date: "26 Desember 2026",
-        image: "",
-        video: ""
-      }
-    ];
-
-    function getPosts() {
-      const saved = localStorage.getItem("coasy_posts");
-      return saved ? JSON.parse(saved) : defaultPosts;
-    }
-
-    function savePosts(posts) {
-      localStorage.setItem("coasy_posts", JSON.stringify(posts));
-    }
+    let cachedPosts = [];
 
     // Fungsi Gerbang Masuk
     function openGate() {
@@ -724,7 +723,7 @@
       document.getElementById("roleBadge").textContent = "Pengunjung";
       document.getElementById("adminPanel").style.display = "none";
       document.getElementById("gateOverlay").style.display = "none";
-      renderPosts();
+      renderPosts(cachedPosts);
     }
 
     function handleAdminLogin(e) {
@@ -738,7 +737,7 @@
         document.getElementById("adminPanel").style.display = "block";
         document.getElementById("gateOverlay").style.display = "none";
         document.getElementById("adminLoginForm").reset();
-        renderPosts();
+        renderPosts(cachedPosts);
       } else {
         document.getElementById("loginError").style.display = "block";
       }
@@ -761,13 +760,25 @@
       return "";
     }
 
-    // Render Postingan
-    function renderPosts() {
+    // Ambil Postingan Secara Real-Time dari Firebase
+    function listenPosts() {
+      postsCollection.orderBy("timestamp", "desc").onSnapshot(snapshot => {
+        cachedPosts = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        renderPosts(cachedPosts);
+      }, error => {
+        console.error("Gagal mengambil data Firebase:", error);
+      });
+    }
+
+    // Render Postingan ke Halaman
+    function renderPosts(posts) {
       const container = document.getElementById("postsContainer");
-      const posts = getPosts();
       container.innerHTML = "";
 
-      if (posts.length === 0) {
+      if (!posts || posts.length === 0) {
         container.innerHTML = "<p style='color:var(--muted)'>Belum ada postingan.</p>";
         return;
       }
@@ -800,14 +811,14 @@
           : post.content;
 
         const deleteBtn = isAdmin
-          ? `<div class="post-footer"><button class="btn btn-danger" onclick="event.stopPropagation(); deletePost(${post.id})">Hapus</button></div>`
+          ? `<div class="post-footer"><button class="btn btn-danger" onclick="event.stopPropagation(); deletePost('${post.id}')">Hapus</button></div>`
           : "";
 
         card.innerHTML = `
           ${mediaPreview}
           <div class="post-body">
             ${badge}
-            <span class="post-date">${post.date}</span>
+            <span class="post-date">${post.date || ""}</span>
             <h4 class="post-title">${post.title}</h4>
             <p class="post-text">${previewText}</p>
             ${deleteBtn}
@@ -841,7 +852,7 @@
         mediaBox.innerHTML = `<img src="${post.image}" alt="${post.title}" />`;
       }
 
-      document.getElementById("modalDate").textContent = post.date;
+      document.getElementById("modalDate").textContent = post.date || "";
       document.getElementById("modalTitle").textContent = post.title;
       document.getElementById("modalText").textContent = post.content;
 
@@ -858,7 +869,7 @@
       document.body.style.overflow = "auto";
     }
 
-    // Tambah Postingan Baru (Admin)
+    // Tambah Postingan Baru ke Firebase (Admin)
     function addPost(e) {
       e.preventDefault();
       const title = document.getElementById("postTitle").value.trim();
@@ -870,52 +881,53 @@
         day: "numeric", month: "long", year: "numeric"
       });
 
-      const createAndSave = (imgData, vidData) => {
-        const posts = getPosts();
-        posts.unshift({
-          id: Date.now(),
+      const saveToCloud = (imgData, vidData) => {
+        postsCollection.add({
           title,
           content,
           date: dateStr,
           image: imgData || "",
-          video: vidData || ""
-        });
-        try {
-          savePosts(posts);
+          video: vidData || "",
+          timestamp: Date.now()
+        }).then(() => {
           e.target.reset();
-          renderPosts();
-        } catch (err) {
-          alert("Ukuran file terlalu besar untuk disimpan di browser! Gunakan link YouTube atau Google Drive.");
-        }
+          alert("Postingan berhasil di-upload ke online dan sekarang bisa dilihat semua orang!");
+        }).catch(err => {
+          alert("Gagal mengupload postingan: " + err.message);
+        });
       };
 
       if (videoUrl) {
-        createAndSave("", videoUrl);
+        saveToCloud("", videoUrl);
         return;
       }
 
       if (fileInput && fileInput.files && fileInput.files[0]) {
         const file = fileInput.files[0];
+        if (file.size > 700 * 1024) {
+          alert("Ukuran file terlalu besar untuk disimpan langsung (maks 700 KB). Untuk video panjang atau foto HD, tempel link YouTube/Google Drive.");
+          return;
+        }
         const reader = new FileReader();
         reader.onload = function(event) {
           if (file.type.startsWith("video/")) {
-            createAndSave("", event.target.result);
+            saveToCloud("", event.target.result);
           } else {
-            createAndSave(event.target.result, "");
+            saveToCloud(event.target.result, "");
           }
         };
         reader.readAsDataURL(file);
       } else {
-        createAndSave("", "");
+        saveToCloud("", "");
       }
     }
 
-    // Hapus Postingan (Admin)
+    // Hapus Postingan dari Firebase (Admin)
     function deletePost(id) {
-      if (confirm("Yakin ingin menghapus postingan ini?")) {
-        const posts = getPosts().filter(p => p.id !== id);
-        savePosts(posts);
-        renderPosts();
+      if (confirm("Yakin ingin menghapus postingan ini secara permanen?")) {
+        postsCollection.doc(id).delete().catch(err => {
+          alert("Gagal menghapus: " + err.message);
+        });
       }
     }
 
@@ -951,7 +963,7 @@
       const nextAge = nextBday.getFullYear() - 2007;
 
       document.getElementById("bdayTitle").textContent = `Menuju Ulang Tahun ke-${nextAge} (14 Februari ${nextBday.getFullYear()})`;
-      document.getElementById("bdaySubtitle").textContent = `${currentAge} tahun lewat ${daysPassed} hari`;
+      document.getElementById("bdaySubtitle").textContent = `Umur sekarang: ${currentAge} tahun lewat ${daysPassed} hari`;
 
       const diff = nextBday - now;
       const daysLeft = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -968,7 +980,7 @@
     // Jalankan saat halaman dibuka
     updateBirthdayCountdown();
     setInterval(updateBirthdayCountdown, 1000);
-    renderPosts();
+    listenPosts();
   </script>
 </body>
 </html>
